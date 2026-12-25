@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 
 export async function onRequest(context) {
   const { request, env } = context;
+  const origin = new URL(request.url).origin;
 
   if (!env.DB) {
     return Response.json({ error: "Authentication database is not configured." }, { status: 503 });
@@ -12,7 +13,7 @@ export async function onRequest(context) {
 
   const auth = betterAuth({
     appName: "PDF Market",
-    baseURL: "https://pdf-market.pages.dev",
+    baseURL: origin,
     secret: env.BETTER_AUTH_SECRET,
     database: env.DB,
     emailAndPassword: {
@@ -45,7 +46,7 @@ export async function onRequest(context) {
         generateId: "uuid"
       }
     },
-    trustedOrigins: ["https://pdf-market.pages.dev"]
+    trustedOrigins: [origin, "https://pdf-market.pages.dev"]
   });
 
   return auth.handler(request);
