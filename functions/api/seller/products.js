@@ -4,14 +4,28 @@ const categories = new Set(["children-learning","money-budget","planners-organiz
 const MAX_PDF_BYTES = 25 * 1024 * 1024;
 
 export async function onRequest({request,env}) {
-  if (request.method !== "GET" && request.method !== "POST") return json({error:"Method not allowed."},405);
+  if (request.method !== "GET" && request.method !== "POST" && request.method !== "DELETE") return json({error:"Method not allowed."},405);
   try {
     const auth = await getCurrentUser(request,env); if (auth.error) return auth.error;
     const user = await env.DB.prepare("SELECT role FROM user WHERE id = ?").bind(auth.user.id).first();
     if (!user) return json({error:"Lietotājs nav atrasts."},404);
-    if (request.method === "GET" && !["seller","admin"].includes(user.role)) return json({error:"Pārdevēja profils vēl nav izveidots."},403);
+    if (request.method !== "DELETE" && request.method === "GET" && !["seller","admin"].includes(user.role)) return json({error:"Pārdevēja profils vēl nav izveidots."},403);
     const seller = await env.DB.prepare("SELECT status FROM seller_profiles WHERE user_id = ?").bind(auth.user.id).first();
-    if (seller?.status === "suspended") return json({error:"Pārdevēja konts ir apturēts."},403);
+    if (seller?.status === "suspended" && user.role !== "admin") return json({error:"Pārdevēja konts ir apturēts."},403);
+    if (request.method === "DELETE") {
+      const id = new URL(request.url).searchParams.get("id");
+      if (!id) return json({error:"Nav norādīts produkts."},400);
+      const product = await env.DB.prepare("SELECT id,seller_user_id FROM products WHERE id=?").bind(id).first();
+      if (!product) return json({error:"Produkts nav atrasts."},404);
+      if (user.role !== "admin" && product.seller_user_id !== auth.user.id) return json({error:"Vari dzēst tikai savus produktus."},403);
+      const files = await env.DB.prepare("SELECT pdf_object_key FROM product_translations WHERE product_id=?").bind(id).all();
+      if (env.PRODUCTS_BUCKET) for (const file of (files.results || [])) if (file.pdf_object_key) await env.PRODUCTS_BUCKET.delete(file.pdf_object_key);
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM product_translations WHERE product_id=?").bind(id),
+        env.DB.prepare("DELETE FROM products WHERE id=?").bind(id)
+      ]);
+      return json({ok:true,id});
+    }
     if (request.method === "GET") {
       const rows = await env.DB.prepare("SELECT p.id,p.category,p.price_cents,p.status,p.created_at,t.title,t.description,t.language FROM products p LEFT JOIN product_translations t ON t.product_id=p.id WHERE p.seller_user_id=? ORDER BY p.created_at DESC").bind(auth.user.id).all();
       return json({sellerStatus:seller?.status || "approved",products:rows.results || []});
