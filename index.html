@@ -273,7 +273,7 @@ document.getElementById('menuBtn').addEventListener('click',()=>document.querySe
 
 // Customer cart is stored in this browser; checkout stays disabled until payments are activated.
 const CART_KEY='pdfMarketCartV1';let cartItems=[];
-try{const saved=JSON.parse(localStorage.getItem(CART_KEY)||'[]');if(Array.isArray(saved))cartItems=saved.filter(x=>x&&x.id!=null).map(x=>({id:String(x.id)}));}catch{}
+try{const saved=JSON.parse(localStorage.getItem(CART_KEY)||'[]');if(Array.isArray(saved))cartItems=saved.filter(x=>x&&x.id!=null).map(x=>({...x,id:String(x.id)}));}catch{}
 function saveCart(){localStorage.setItem(CART_KEY,JSON.stringify(cartItems));updateCartBadge();}
 function cartProduct(id){return products.find(p=>String(p.id)===String(id));}
 function updateCartBadge(){const count=document.getElementById('cartCount');count.textContent=String(cartItems.length);count.hidden=!cartItems.length;}
