@@ -8,3 +8,7 @@ binding = "DB"
 database_name = "pdf-market-db"
 database_id = "187172bc-4cb4-400e-a47c-1f6e4f775dc7"
 migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "PRODUCTS_BUCKET"
+bucket_name = "pdf-market-products"
