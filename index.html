@@ -268,5 +268,6 @@ sellerProductForm.addEventListener('submit',async event=>{event.preventDefault()
 document.getElementById('menuBtn').addEventListener('click',()=>document.querySelector('.sidebar').classList.toggle('mobile-open'));
 applyLanguage();
 restoreSession();
+setInterval(()=>{if(currentUser&&['seller','admin'].includes(currentUser.role))refreshSellerProducts().catch(error=>console.error('Seller notification refresh failed:',error));},60000);
 </script>
 </body></html>
