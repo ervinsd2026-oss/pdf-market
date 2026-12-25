@@ -31,7 +31,7 @@ export async function onRequest({request,env}) {
     if (title.length < 3 || title.length > 120) return json({error:"Produkta nosaukumam jābūt 3–120 rakstzīmes garam."},400);
     if (description.length < 20 || description.length > 4000) return json({error:"Aprakstam jābūt 20–4000 rakstzīmes garam."},400);
     if (!categories.has(category)) return json({error:"Izvēlēta nederīga kategorija."},400);
-    if (!/^[0-9]+(?:\\.[0-9]{1,2})?$/.test(priceRaw) || !Number.isFinite(priceValue) || priceValue < 0.01 || priceValue > 500) return json({error:"Cena jānorāda no 0 līdz 500 EUR ar ne vairāk kā 2 zīmēm aiz komata."},400);
+    if (!/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,2})?$/.test(priceRaw) || !Number.isFinite(priceValue) || priceValue < 0 || priceValue > 500) return json({error:"Cena jānorāda no 0 līdz 500 EUR ar ne vairāk kā 2 zīmēm aiz komata."},400);
     if (!file || typeof file.arrayBuffer !== "function" || file.size < 8 || file.size > MAX_PDF_BYTES) return json({error:"PDF faila izmēram jābūt no 8 baitiem līdz 25 MB."},400);
     const bytes = await file.arrayBuffer();
     const signature = new Uint8Array(bytes.slice(0,5));
