@@ -4,7 +4,7 @@ import { getCurrentUser, json } from "../seller/_auth.js";
 const SOURCE_PRODUCT_ID = "b1010fb5-2ab2-444d-a48c-a7355d3b6315";
 const SELLER_ID = "af927c5b-23f0-4a69-ac51-46e74b9559e7";
 const SOURCE_KEY = "products/" + SELLER_ID + "/" + SOURCE_PRODUCT_ID + ".pdf";
-const PAGE_PRICE_CENTS = 99;
+const PAGE_PRICE_CENTS = 50;
 const PAGE_TITLE_PREFIX = "Angļu alfabēts — darba lapa ";
 
 export async function onRequest({ request, env }) {
@@ -21,9 +21,8 @@ export async function onRequest({ request, env }) {
     ).bind(SELLER_ID, PAGE_TITLE_PREFIX + "%").all();
     const existingRows = existing.results || [];
     const sheetCount = existingRows.filter(row => row.title.startsWith(PAGE_TITLE_PREFIX)).length;
-    const bundleCount = existingRows.length - sheetCount;
-    if (sheetCount === 26 && bundleCount === 2) {
-      return json({ created: 0, total: 28, alreadyCreated: true });
+    if (sheetCount === 26) {
+      return json({ created: 0, total: 26, sheets: 26, pagePriceCents: PAGE_PRICE_CENTS, alreadyCreated: true });
     }
 
     for (const row of existingRows) {
@@ -34,8 +33,7 @@ export async function onRequest({ request, env }) {
 
     const sourceObject = await env.PRODUCTS_BUCKET.get(SOURCE_KEY);
     if (!sourceObject) return json({ error: "Pilnās burtnīcas PDF nav atrasts." }, 404);
-    const sourceBytes = await sourceObject.arrayBuffer();
-    const sourcePdf = await PDFDocument.load(sourceBytes);
+    const sourcePdf = await PDFDocument.load(await sourceObject.arrayBuffer());
     const pageCount = sourcePdf.getPageCount();
     if (pageCount !== 26) return json({ error: "Pārbaudei paredzētas 26 lapas, bet PDF satur " + pageCount + "." }, 409);
 
@@ -57,38 +55,16 @@ export async function onRequest({ request, env }) {
         uploadedKeys.push(objectKey);
         const number = String(index + 1).padStart(2, "0");
         const title = PAGE_TITLE_PREFIX + number;
-        const description = "Atsevišķa izdrukājama darba lapa Nr. " + number + " no angļu alfabēta burtnīcas. Vienas lapas cena — 0,99 €. Pilnā 26 lapu burtnīca pieejama par 6,99 €.";
+        const description = "Atsevišķa izdrukājama darba lapa Nr. " + number + " no 26 lapu angļu alfabēta burtnīcas. Vienas lapas cena — 0,50 €. Iegādājies tikai sev vajadzīgās lapas.";
         statements.push(env.DB.prepare("INSERT INTO products (id,seller_user_id,category,price_cents,currency,status) VALUES (?,?,?,?,'EUR','approved')").bind(productId, SELLER_ID, "children-learning", PAGE_PRICE_CENTS));
         statements.push(env.DB.prepare("INSERT INTO product_translations (id,product_id,language,title,description,pdf_object_key) VALUES (?,?,?,?,?,?)").bind(translationId, productId, "lv", title, description, objectKey));
-      }
-
-      const bundles = [
-        { count: 3, price: 249, title: "Angļu alfabēts — 3 lapu komplekts", description: "Trīs pirmās darba lapas vienā PDF komplektā. Izdevīgāk nekā iegādāties trīs lapas atsevišķi." },
-        { count: 6, price: 399, title: "Angļu alfabēts — 6 lapu komplekts", description: "Sešas pirmās darba lapas vienā PDF komplektā. Izdevīgāk nekā iegādāties sešas lapas atsevišķi." }
-      ];
-      for (const bundle of bundles) {
-        const productId = crypto.randomUUID();
-        const translationId = crypto.randomUUID();
-        const bundlePdf = await PDFDocument.create();
-        const selectedPages = Array.from({ length: bundle.count }, (_, pageIndex) => pageIndex);
-        const copiedPages = await bundlePdf.copyPages(sourcePdf, selectedPages);
-        for (const page of copiedPages) bundlePdf.addPage(page);
-        const bundleBytes = await bundlePdf.save();
-        const objectKey = "products/" + SELLER_ID + "/bundles/" + productId + ".pdf";
-        await env.PRODUCTS_BUCKET.put(objectKey, bundleBytes, {
-          httpMetadata: { contentType: "application/pdf", cacheControl: "private, no-store" },
-          customMetadata: { productId, sellerId: SELLER_ID, sourceProductId: SOURCE_PRODUCT_ID, bundlePages: String(bundle.count) }
-        });
-        uploadedKeys.push(objectKey);
-        statements.push(env.DB.prepare("INSERT INTO products (id,seller_user_id,category,price_cents,currency,status) VALUES (?,?,?,?,'EUR','approved')").bind(productId, SELLER_ID, "children-learning", bundle.price));
-        statements.push(env.DB.prepare("INSERT INTO product_translations (id,product_id,language,title,description,pdf_object_key) VALUES (?,?,?,?,?,?)").bind(translationId, productId, "lv", bundle.title, bundle.description, objectKey));
       }
       await env.DB.batch(statements);
     } catch (error) {
       for (const key of uploadedKeys) await env.PRODUCTS_BUCKET.delete(key).catch(() => {});
       throw error;
     }
-    return json({ created: pageCount + 2, sheets: pageCount, bundles: 2, pagePriceCents: PAGE_PRICE_CENTS, threePageBundleCents: 249, sixPageBundleCents: 399, fullBookPriceCents: 699 });
+    return json({ created: pageCount, sheets: pageCount, pagePriceCents: PAGE_PRICE_CENTS, bundleCount: 0 });
   } catch (error) {
     console.error("Split workbook into worksheets failed:", error);
     return json({ error: "Neizdevās izveidot atsevišķās darba lapas." }, 500);
