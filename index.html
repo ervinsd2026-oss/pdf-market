@@ -145,8 +145,8 @@ function render(){
  const list=[...products];
  if(filter==='new')list.sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
  productsEl.innerHTML=list.length?list.map(p=>'<article class="product" data-product-id="'+escapeCatalog(p.id)+'" tabindex="0" role="button" aria-label="'+escapeCatalog(p.title)+'"><div class="cover pdf-cover"><canvas class="pdf-card-canvas" role="img" aria-label="PDF pirmās lapas priekšskatījums" data-pdf-url="/api/products/'+encodeURIComponent(p.id)+'/preview"></canvas><span class="tag">'+escapeCatalog(categoryLabel(p.category))+'</span></div><div class="productinfo"><div class="producttype">'+escapeCatalog(categoryLabel(p.category))+'</div><h3 class="producttitle">'+escapeCatalog(p.title)+'</h3><div class="productmeta"><span class="price">'+moneyLabel(p.price_cents)+'</span><span class="rating">'+escapeCatalog(p.seller_name||'PDF Market')+'</span></div></div></article>').join(''):'<div class="empty">'+escapeCatalog(t.empty||'Pašlaik nav publicētu produktu.')+'</div>';
-}
  renderCardPdfPreviews();
+}
 const detailModal=document.getElementById('detailModal');let selectedProduct=null;
 function closeDetail(){detailModal.classList.remove('open');detailModal.setAttribute('aria-hidden','true');const preview=document.getElementById('detailPdfPreview');preview.hidden=true;document.getElementById('detailPdfPreviewError').style.display='none';preview.width=0;preview.height=0;}detailModal.addEventListener('click',e=>{if(e.target===detailModal)closeDetail();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&detailModal.classList.contains('open'))closeDetail();});
 function openDetail(productId){
