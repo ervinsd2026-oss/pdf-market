@@ -1,6 +1,10 @@
 name = "pdf-market"
 compatibility_date = "2026-12-25"
 pages_build_output_dir = "."
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases.migrations]]
+directory = "migrations"
 
 [[d1_databases]]
 binding = "DB"
