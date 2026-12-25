@@ -187,7 +187,7 @@ function applyLanguage(){
  document.querySelector('.footnote span').textContent=t.footer;
  document.getElementById('crumbName').textContent=category==='all'?t.discover:t[categoryLabelKeys[category]];
  document.getElementById('themeLabel').textContent=document.querySelector('.main').classList.contains('dark-mode')?t.themeLight:t.themeDark;
- render();
+ loadProducts();
  applyAuthLanguage();
 }
 document.getElementById('languageSelect').addEventListener('change',e=>{language=e.target.value;applyLanguage();});
