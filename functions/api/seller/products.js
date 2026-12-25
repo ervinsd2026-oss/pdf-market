@@ -8,7 +8,8 @@ export async function onRequest({request,env}) {
   try {
     const auth = await getCurrentUser(request,env); if (auth.error) return auth.error;
     const user = await env.DB.prepare("SELECT role FROM user WHERE id = ?").bind(auth.user.id).first();
-    if (!user || !["seller","admin"].includes(user.role)) return json({error:"Vispirms piesakies pārdevēja kontam."},403);
+    if (!user) return json({error:"Lietotājs nav atrasts."},404);
+    if (request.method === "GET" && !["seller","admin"].includes(user.role)) return json({error:"Pārdevēja profils vēl nav izveidots."},403);
     const seller = await env.DB.prepare("SELECT status FROM seller_profiles WHERE user_id = ?").bind(auth.user.id).first();
     if (seller?.status === "suspended") return json({error:"Pārdevēja konts ir apturēts."},403);
     if (request.method === "GET") {
@@ -17,11 +18,15 @@ export async function onRequest({request,env}) {
     }
     if (!env.PRODUCTS_BUCKET) return json({error:"PDF failu glabātuve nav konfigurēta."},503);
     let form; try { form = await request.formData(); } catch { return json({error:"Invalid multipart form."},400); }
+    const displayName = String(form.get("displayName") || auth.user.name || "").trim();
+    const bio = String(form.get("bio") || "").trim();
     const title = String(form.get("title") || "").trim();
     const description = String(form.get("description") || "").trim();
     const category = String(form.get("category") || "");
     const priceValue = Number(form.get("price"));
     const file = form.get("pdf");
+    if (displayName.length < 2 || displayName.length > 80) return json({error:"Veikala nosaukumam jābūt 2–80 rakstzīmes garam."},400);
+    if (bio.length > 500) return json({error:"Apraksts nedrīkst pārsniegt 500 rakstzīmes."},400);
     if (title.length < 3 || title.length > 120) return json({error:"Produkta nosaukumam jābūt 3–120 rakstzīmes garam."},400);
     if (description.length < 20 || description.length > 4000) return json({error:"Aprakstam jābūt 20–4000 rakstzīmes garam."},400);
     if (!categories.has(category)) return json({error:"Izvēlēta nederīga kategorija."},400);
@@ -36,6 +41,8 @@ export async function onRequest({request,env}) {
     await env.PRODUCTS_BUCKET.put(objectKey,bytes,{httpMetadata:{contentType:"application/pdf",cacheControl:"private, no-store"},customMetadata:{productId,sellerId:auth.user.id}});
     try {
       await env.DB.batch([
+        env.DB.prepare("UPDATE user SET role = CASE WHEN role = 'admin' THEN role ELSE 'seller' END, updatedAt = ? WHERE id = ?").bind(Date.now(),auth.user.id),
+        env.DB.prepare("INSERT INTO seller_profiles (user_id,display_name,bio,status,updated_at) VALUES (?,?,?,'pending',datetime('now')) ON CONFLICT(user_id) DO UPDATE SET display_name=excluded.display_name,bio=excluded.bio,updated_at=datetime('now')").bind(auth.user.id,displayName,bio),
         env.DB.prepare("INSERT INTO products (id,seller_user_id,category,price_cents,currency,status) VALUES (?,?,?,?,'EUR','pending')").bind(productId,auth.user.id,category,Math.round(priceValue*100)),
         env.DB.prepare("INSERT INTO product_translations (id,product_id,language,title,description,pdf_object_key) VALUES (?,?,?,?,?,?)").bind(translationId,productId,auth.user.preferredLanguage || "lv",title,description,objectKey)
       ]);
