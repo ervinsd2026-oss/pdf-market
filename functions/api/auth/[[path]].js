@@ -7,14 +7,15 @@ export async function onRequest(context) {
   if (!env.DB) {
     return Response.json({ error: "Authentication database is not configured." }, { status: 503 });
   }
-  if (!env.BETTER_AUTH_SECRET || env.BETTER_AUTH_SECRET.length < 32) {
+  const authSecret = env.BETTER_AUTH_SECRET || (typeof process !== "undefined" ? process.env?.BETTER_AUTH_SECRET : undefined);
+  if (!authSecret || authSecret.length < 32) {
     return Response.json({ error: "Authentication secret is not configured." }, { status: 503 });
   }
 
   const auth = betterAuth({
     appName: "PDF Market",
     baseURL: origin,
-    secret: env.BETTER_AUTH_SECRET,
+    secret: authSecret,
     database: env.DB,
     emailAndPassword: {
       enabled: true,
