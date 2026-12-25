@@ -1,0 +1,9 @@
+{
+  "name": "pdf-market",
+  "private": true,
+  "type": "module",
+  "scripts": {},
+  "dependencies": {
+    "better-auth": "^1.5.0"
+  }
+}
