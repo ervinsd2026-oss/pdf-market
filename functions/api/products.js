@@ -26,8 +26,8 @@ export async function onRequest({ request, env }) {
       return json({ error: "Invalid language." }, 400);
     }
 
-    const conditions = ["p.status = 'approved'", "t.language IN (?, 'lv')"];
-    const values = [language];
+    const conditions = ["p.status = 'approved'"];
+    const values = [];
 
     if (category) {
       conditions.push("p.category = ?");
@@ -45,11 +45,17 @@ export async function onRequest({ request, env }) {
         sp.display_name AS seller_name
       FROM products p
       INNER JOIN product_translations t ON t.product_id = p.id
+        AND t.language = (
+          SELECT t2.language FROM product_translations t2
+          WHERE t2.product_id = p.id AND t2.language IN (?, 'lv')
+          ORDER BY CASE WHEN t2.language = ? THEN 0 ELSE 1 END
+          LIMIT 1
+        )
       LEFT JOIN seller_profiles sp ON sp.user_id = p.seller_user_id
       WHERE ${conditions.join(" AND ")}
-      ORDER BY p.created_at DESC, CASE WHEN t.language = ? THEN 0 ELSE 1 END
+      ORDER BY p.created_at DESC
       LIMIT 100
-    `).bind(...values, language).all();
+    `).bind(language, language, ...values).all();
 
     return json({
       products: result.results || [],
