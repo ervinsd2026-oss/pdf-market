@@ -3,7 +3,7 @@
 
 CREATE TABLE IF NOT EXISTS user (
   id TEXT PRIMARY KEY NOT NULL,
-  name INTEGER NOT NULL,
+  name TEXT NOT NULL,
   email TEXT NOT NULL UNIQUE,
   emailVerified INTEGER NOT NULL DEFAULT 0,
   image TEXT,
@@ -26,27 +26,27 @@ CREATE TABLE IF NOT EXISTS session (
 
 CREATE TABLE IF NOT EXISTS account (
   id TEXT PRIMARY KEY NOT NULL,
-  accountId INTEGER NOT NULL,
-  providerId INTEGER NOT NULL,
+  accountId TEXT NOT NULL,
+  providerId TEXT NOT NULL,
   userId TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE,
   accessToken TEXT,
   refreshToken TEXT,
   idToken TEXT,
-  accessTokenExpiresAt TEXT,
-  refreshTokenExpiresAt TEXT,
+  accessTokenExpiresAt INTEGER,
+  refreshTokenExpiresAt INTEGER,
   scope TEXT,
   password TEXT,
   createdAt INTEGER NOT NULL,
-  updatedAt TEXT NOT NULL
+  updatedAt INTEGER NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS verification (
   id TEXT PRIMARY KEY NOT NULL,
-  identifier INTEGER NOT NULL,
-  value INTEGER NOT NULL,
+  identifier TEXT NOT NULL,
+  value TEXT NOT NULL,
   expiresAt INTEGER NOT NULL,
-  createdAt TEXT,
-  updatedAt TEXT
+  createdAt INTEGER,
+  updatedAt INTEGER
 );
 
 CREATE INDEX IF NOT EXISTS idx_session_user_id ON session(userId);
