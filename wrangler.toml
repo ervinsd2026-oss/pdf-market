@@ -23,4 +23,4 @@ database_id = "0f32a4c5-f8a8-40ae-bad9-351482f21056"
 
 [[env.preview.r2_buckets]]
 binding = "PRODUCTS_BUCKET"
-bucket_name = "pdf-market-preview-products"
+bucket_name = "pdf-market-preview"
