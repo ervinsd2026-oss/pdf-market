@@ -70,6 +70,10 @@ export async function onRequest({ request, env }) {
       return json({ error: "Invalid JSON body." }, 400);
     }
 
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      return json({ error: "Profile data must be a JSON object." }, 400);
+    }
+
     const fields = [];
     const values = [];
 
