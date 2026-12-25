@@ -35,7 +35,7 @@ export async function onRequest({ request, env }) {
     }
     if (search) {
       conditions.push("(LOWER(t.title) LIKE ? OR LOWER(t.description) LIKE ?)");
-      const term = "%" + search.toLowerCase().replace(/[\\%_]/g, "\\$&") + "%";
+      const term = "%" + search.toLowerCase() + "%";
       values.push(term, term);
     }
 
