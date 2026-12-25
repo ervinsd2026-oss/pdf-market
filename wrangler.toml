@@ -12,3 +12,15 @@ migrations_dir = "migrations"
 [[r2_buckets]]
 binding = "PRODUCTS_BUCKET"
 bucket_name = "pdf-market-products"
+
+# Preview deployments must use isolated resources; production keeps the bindings above.
+[env.preview]
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "pdf-market-preview-db"
+database_id = "0f32a4c5-f8a8-40ae-bad9-351482f21056"
+
+[[env.preview.r2_buckets]]
+binding = "PRODUCTS_BUCKET"
+bucket_name = "pdf-market-preview-products"
