@@ -13,7 +13,18 @@ export async function onRequest({ request, env }) {
   try {
     const access = await requireAdmin(request, env);
     if (access.response) return access.response;
-    if (request.method === "DELETE") {\n      let body; try { body = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400); }\n      const id = String(body?.id || "");\n      if (!id) return json({ error: "Nav norādīts produkts." }, 400);\n      const files = await env.DB.prepare("SELECT pdf_object_key FROM product_translations WHERE product_id=?").bind(id).all();\n      const exists = await env.DB.prepare("SELECT id FROM products WHERE id=?").bind(id).first();\n      if (!exists) return json({ error: "Produkts nav atrasts." }, 404);\n      if (env.PRODUCTS_BUCKET) for (const file of (files.results || [])) if (file.pdf_object_key) await env.PRODUCTS_BUCKET.delete(file.pdf_object_key);\n      await env.DB.batch([env.DB.prepare("DELETE FROM product_translations WHERE product_id=?").bind(id),env.DB.prepare("DELETE FROM products WHERE id=?").bind(id)]);\n      return json({ ok: true, id });\n    }\n    if (request.method === "GET") {
+    if (request.method === "DELETE") {
+      let body; try { body = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400); }
+      const id = String(body?.id || "");
+      if (!id) return json({ error: "Nav norādīts produkts." }, 400);
+      const files = await env.DB.prepare("SELECT pdf_object_key FROM product_translations WHERE product_id=?").bind(id).all();
+      const exists = await env.DB.prepare("SELECT id FROM products WHERE id=?").bind(id).first();
+      if (!exists) return json({ error: "Produkts nav atrasts." }, 404);
+      if (env.PRODUCTS_BUCKET) for (const file of (files.results || [])) if (file.pdf_object_key) await env.PRODUCTS_BUCKET.delete(file.pdf_object_key);
+      await env.DB.batch([env.DB.prepare("DELETE FROM product_translations WHERE product_id=?").bind(id),env.DB.prepare("DELETE FROM products WHERE id=?").bind(id)]);
+      return json({ ok: true, id });
+    }
+    if (request.method === "GET") {
       const result = await env.DB.prepare(`
         SELECT p.id, p.category, p.price_cents, p.currency, p.status, p.created_at,
           t.title, t.description, t.language,
