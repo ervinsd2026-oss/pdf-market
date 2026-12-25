@@ -15,6 +15,38 @@
 @media(max-width:1120px){:root{--sidebar:220px}.products{grid-template-columns:repeat(3,minmax(0,1fr))}.categoryrow{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-art{width:34%}}
 @media(max-width:800px){.app{display:block;padding:10px}.sidebar{display:none}.main{padding:2px 3px 25px}.mobilemenu{display:grid}.topbar{margin-bottom:17px}.crumb{display:none}.search{width:min(52vw,310px)}.hero{padding:27px 22px;min-height:225px}.hero-art{width:35%;transform:scale(.8);transform-origin:center right}.hero h1{font-size:29px}.categoryrow{grid-template-columns:repeat(2,minmax(0,1fr))}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.cover{height:145px}.sectionhead{margin-top:22px}.footnote{display:block;line-height:1.8}}
 @media(max-width:480px){.hero-art{display:none}.hero{min-height:0}.hero-copy{max-width:none}.hero h1{font-size:27px}.topactions{gap:6px}.langbtn{padding:0 8px}.category{padding:10px 8px;gap:7px}.caticon{width:30px;height:30px}.cattext strong{font-size:9px}.filters{max-width:56%;overflow:auto}.filter{white-space:nowrap}.products{gap:9px}.cover{height:128px}.producttitle{font-size:11px}}
+
+/* Dark mode is intentionally limited to the main workspace; sidebar stays light. */
+.main.dark-mode{--ink:#f4f6fb;--muted:#aeb6c5;--line:#343c4d;color:#f4f6fb}
+.main.dark-mode .crumb,.main.dark-mode .crumb b{color:#c1c8d6}
+.main.dark-mode .search,.main.dark-mode .iconbtn,.main.dark-mode .langbtn{background:#252c3a;border-color:#3a4355;color:#f4f6fb}
+.main.dark-mode .search input{color:#fff;font-size:13px}
+.main.dark-mode .search input::placeholder{color:#aab3c3}
+.main.dark-mode .hero{background:linear-gradient(112deg,#252d43 0%,#30344d 52%,#463443 100%);border:1px solid #41475d}
+.main.dark-mode .hero h1{color:#fff}
+.main.dark-mode .hero p{color:#d0d5e1;font-size:14px}
+.main.dark-mode .eyebrow{background:#ffffff16;border-color:#ffffff20;color:#d9ddff}
+.main.dark-mode .hero-sticker{background:#30394a;color:#fff}
+.main.dark-mode .sectionhead h2{color:#fff;font-size:19px}
+.main.dark-mode .sectionhead p{color:#b4bdcc;font-size:12px}
+.main.dark-mode .textlink{color:#aeb8ff}
+.main.dark-mode .category{background:#252c3a;border-color:#394255;color:#f4f6fb}
+.main.dark-mode .category:hover,.main.dark-mode .category.selected{background:#303954;border-color:#6978df}
+.main.dark-mode .cattext strong{color:#fff;font-size:11px}
+.main.dark-mode .cattext small{color:#b4bdcc;font-size:10px}
+.main.dark-mode .filter{background:#252c3a;border-color:#3a4355;color:#d0d6e2;font-size:11px}
+.main.dark-mode .filter.active{background:#6573e8;border-color:#6573e8;color:#fff}
+.main.dark-mode .product{background:#252c3a;border-color:#394255}
+.main.dark-mode .producttype{color:#b4bdcc;font-size:10px}
+.main.dark-mode .producttitle{color:#fff;font-size:13px}
+.main.dark-mode .price{color:#fff;font-size:14px}
+.main.dark-mode .rating{color:#c0c7d4;font-size:10px}
+.main.dark-mode .tag,.main.dark-mode .heart{background:#202735eF;color:#fff}
+.main.dark-mode .footnote{color:#aeb6c5;font-size:11px}
+.main.dark-mode .empty{color:#c2cad8}
+.main.dark-mode .primary{background:#6876eb}
+.main.dark-mode .iconbtn:hover,.main.dark-mode .langbtn:hover{background:#343e52}
+
 </style>
 </head>
 <body>
@@ -79,7 +111,7 @@ document.getElementById('searchInput').addEventListener('input',render);
 document.getElementById('exploreBtn').addEventListener('click',()=>document.getElementById('categoryRow').scrollIntoView({behavior:'smooth',block:'center'}));
 document.getElementById('allCats').addEventListener('click',()=>setCategory('all'));
 document.getElementById('langBtn').addEventListener('click',()=>{language=language==='LV'?'EN':language==='EN'?'RU':'LV';document.getElementById('langBtn').textContent=language+'⌄';});
-document.getElementById('themeBtn').addEventListener('click',()=>{document.body.classList.toggle('dark');const d=document.body.classList.contains('dark');document.documentElement.style.setProperty('--bg',d?'#171a22':'#f4f5f7');document.documentElement.style.setProperty('--ink',d?'#edf0f7':'#20242c');document.documentElement.style.setProperty('--panel',d?'rgba(35,39,50,.9)':'rgba(255,255,255,.82)');document.querySelectorAll('.sidebar,.product,.category,.search,.iconbtn,.langbtn').forEach(el=>{el.style.background=d?'#242936':'';el.style.borderColor=d?'#353b4a':'';el.style.color=d?'#edf0f7':''})});
+document.getElementById('themeBtn').addEventListener('click',()=>{const main=document.querySelector('.main');const dark=main.classList.toggle('dark-mode');document.getElementById('themeBtn').setAttribute('aria-label',dark?'Pārslēgt uz gaišo režīmu':'Pārslēgt uz tumšo režīmu');});
 document.getElementById('sellerBtn').addEventListener('click',()=>alert('Pārdevēju reģistrācija būs pieejama nākamajā izstrādes posmā.'));
 document.getElementById('menuBtn').addEventListener('click',()=>document.querySelector('.sidebar').classList.toggle('mobile-open'));
 render();
